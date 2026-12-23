@@ -1,0 +1,244 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DK BANK · Mô phỏng hàng đợi ngân hàng</title><link rel="stylesheet" href="style.css?v=13">
+<header>
+  <div class="brand"><i></i>DK <span>BANK</span></div>
+  <nav>
+    <button data-i="0">Sảnh</button>
+    <button data-i="1">Kết quả</button>
+    <button data-i="2" class="on">Thiết lập</button>
+  </nav>
+  <span id="engine" title="Mô phỏng chạy bằng Java qua RUN.bat.">● Java</span>
+  <button id="full">⛶ Toàn màn hình</button>
+</header>
+
+<div id="demoBar">
+  <span class="demo-label">Demo nhanh:</span>
+  <button type="button" data-preset="day">🟢 Ngày bình thường (100 khách)</button>
+  <button type="button" data-preset="peak">🔥 Ngày cao điểm (150 khách)</button>
+  <button type="button" data-preset="stress">Kiểm thử tải cao (450 khách)</button>
+  <button type="button" data-preset="custom">⚙️ Tùy chỉnh</button>
+</div>
+
+<main>
+  <div id="error" role="alert"></div>
+
+  <!-- TAB 0: SANH -->
+  <section hidden id="lobbySection">
+    <div class="top">
+      <strong id="clock"></strong>
+      <span id="lobbyScenario" class="pill pill-info"></span>
+      <span id="peakNow" class="pill pill-peak" hidden>🔥 ĐANG GIỜ CAO ĐIỂM</span>
+      <span id="liveWait" class="pill pill-normal">Chờ TB: 0 phút</span>
+      <span id="waiting"></span>
+      <span id="status"></span>
+      <button type="button" id="jumpPeak" hidden>⚡ Tới giờ cao điểm</button>
+      <button type="button" id="toResults">📊 Kết quả toàn ngày</button>
+      <button type="button" id="setup">Thiết lập mới</button>
+    </div>
+    <div class="lobby">
+      <div id="room">
+        <div id="desks"></div>
+        <div id="aisle"></div>
+        <div class="zone" id="normal"></div>
+        <div class="zone" id="vip"></div>
+        <div class="door">↑　CỬA VÀO　↑</div>
+        <div class="exit">LỐI RA ↓</div>
+        <div id="actors"></div>
+      </div>
+      <aside>
+        <div id="board">
+          <small>BẢNG GỌI SỐ · ĐANG PHỤC VỤ</small>
+          <div class="callrow legend"><span>Vé · Quầy</span><span>Giao dịch</span><span>Dự kiến xong</span></div>
+          <div id="calls" aria-live="polite"></div>
+        </div>
+        <div id="serviceRef" class="service-ref">
+          <small>THỜI GIAN DỰ KIẾN CÁC DỊCH VỤ</small>
+          <div><span>Gửi tiền</span><b>3–6 phút</b></div>
+          <div><span>Rút tiền</span><b>2–5 phút</b></div>
+          <div><span>Chuyển khoản</span><b>5–10 phút</b></div>
+          <div><span>Tư vấn</span><b>10–20 phút</b></div>
+        </div>
+        <div id="advice"></div>
+      </aside>
+    </div>
+    <div id="homeControls">
+      <div class="controls">
+        <button id="back" title="Mũi tên trái">← Lùi</button>
+        <button id="play">Phát</button>
+        <button id="next" title="Mũi tên phải">Bước tiếp →</button>
+        <input id="time" type="range" min="0" value="0" aria-label="Phút mô phỏng">
+        <output id="now"></output>
+        <span class="fixed-speed">1 giây = 1 phút</span>
+        <button id="reset">↺ Đầu ngày</button>
+        <button id="step">+1 phút</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: KET QUA -->
+  <section hidden id="results">
+    <div class="line">
+      <div>
+        <h1>Kết quả &amp; Phân tích mô phỏng</h1>
+        <div id="contextBanner"></div>
+      </div>
+      <div class="res-actions">
+        <button type="button" id="openLobbyFromRes">Xem Sảnh</button>
+        <button type="button" id="save">Xuất CSV</button>
+      </div>
+    </div>
+
+    <div id="answer"></div>
+    <p id="forecast"></p>
+    <p id="openLog"></p>
+    <div id="stats"></div>
+    <article><h2>Thời gian chờ theo nhóm khách hàng</h2><div id="groups"></div></article>
+
+    <article>
+      <div class="line">
+        <h2>Độ dài hàng đợi theo thời gian</h2>
+        <div>
+          <button type="button" id="perAverage">Trung bình từng giờ</button>
+          <button type="button" id="perHour">Đỉnh từng giờ</button>
+          <button type="button" id="perMinute">Theo phút</button>
+        </div>
+      </div>
+      <p id="chartNote"></p>
+      <canvas id="chart" height="190" aria-label="Số khách đang chờ"></canvas>
+      <h2>Thống kê từng giờ</h2>
+      <div id="hours"></div>
+      <p>* Chờ trung bình = tổng (giờ bắt đầu − giờ đến) / số khách đã được gọi, kể cả khách chờ 0 phút. Từng giờ nhóm khách theo giờ đến. Độ dài hàng tính theo số người còn chờ ở từng phút (không tính người đang tại quầy).</p>
+    </article>
+
+    <article>
+      <h2>Thời gian theo loại giao dịch</h2>
+      <div id="services"></div>
+    </article>
+
+    <article id="comparison">
+      <div class="line">
+        <h2 id="best"></h2>
+        <span class="badge-hint">Dòng tô xanh là số quầy tối thiểu đạt &lt; 10 phút</span>
+      </div>
+      <div id="trials"></div>
+    </article>
+
+    <article>
+      <details>
+        <summary>Chi tiết từng lượt khách</summary>
+        <div id="visits"></div>
+      </details>
+    </article>
+  </section>
+
+  <!-- TAB 2: THIET LAP (3 BUOC GON GANG) -->
+  <section id="setupSection">
+    <div class="line">
+      <div>
+        <h1>Thiết lập mô phỏng</h1>
+        <p class="sub-hint">Chọn dữ liệu và giờ làm việc rồi bấm <b>Chạy &amp; Xem kết quả</b>. Java tự tìm số quầy tối thiểu trong phạm vi thử.</p>
+      </div>
+    </div>
+
+    <form id="simForm">
+      <!-- BUOC 1 -->
+      <div class="step-card">
+        <div class="step-head"><span class="step-num">1</span><h2>Chọn nguồn dữ liệu khách hàng</h2></div>
+        <div id="sources" class="sources-3">
+          <button type="button" data-src="count">Ngẫu nhiên (Cả ngày)</button>
+          <button type="button" data-src="hand">Nhập tay</button>
+          <button type="button" data-src="csv">Mở file CSV</button>
+        </div>
+        <div class="service-legend" id="serviceLegend">
+          <span><b>4 loại dịch vụ &amp; thời gian dự kiến:</b></span>
+          <span>🏦 Gửi tiền: <b>3–6 phút</b></span>
+          <span>💵 Rút tiền: <b>2–5 phút</b></span>
+          <span>🔁 Chuyển khoản: <b>5–10 phút</b></span>
+          <span>💬 Tư vấn: <b>10–20 phút</b></span>
+        </div>
+        <select id="mode" hidden>
+          <option>count</option>
+          <option>hand</option>
+          <option>csv</option>
+        </select>
+
+        <!-- Phan bo Binh thuong vs Cao diem (khi o che do Ngau nhien) -->
+        <div id="trafficWrap">
+          <div class="traffic-cards">
+            <button type="button" class="traffic-card on" id="btnNormalDay" data-traffic="normal">
+              <strong>🟢 Ngày bình thường (Khách đến đều)</strong>
+              <span>Mọi phút trong ngày có xác suất khách đến như nhau (Hệ số = 1×). Không dồn cục giờ cao điểm.</span>
+            </button>
+            <button type="button" class="traffic-card" id="btnPeakDay" data-traffic="peak">
+              <strong>🔥 Ngày cao điểm (Đông đột biến theo giờ)</strong>
+              <span>Khung giờ cao điểm (mặc định 09:00–10:00) có mật độ khách đến gấp 4× giờ thường trên cùng tổng số khách.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thong so chinh cho Ngau nhien -->
+        <div id="fields"></div>
+
+        <!-- Khung cao diem (chi hien khi chon Ngay cao diem) -->
+        <div id="countOptions">
+          <div class="peak-box" id="peakBox">
+            <div class="peak-box-title">🔥 Cấu hình khung giờ cao điểm</div>
+            <div class="options" id="volume"></div>
+            <p id="peakHint"></p>
+          </div>
+        </div>
+
+        <!-- Nhap tay -->
+        <div id="hand">
+          <p>Nhập từng khách để kiểm tra bằng tay. Ưu tiên 1 được gọi trước Ưu tiên 2, sau đó đến khách Thường.</p>
+          <div id="rows"></div>
+          <button type="button" id="add">＋ Thêm khách</button>
+          <button type="button" id="clear">Xóa hết</button>
+        </div>
+
+        <!-- Mo CSV -->
+        <div id="import" hidden>
+          <label>Chọn tệp CSV danh sách khách<input type="file" accept=".csv" id="file"></label>
+          <p>Định dạng: <code>id, arrivalTime, priority, transactionType, serviceTime</code>. Giờ đến tính bằng số phút từ giờ mở cửa đã chọn (ví dụ thư mục <code>data/day.csv</code>, <code>data/four.csv</code>).</p>
+        </div>
+      </div>
+
+      <!-- BUOC 2 -->
+      <div class="step-card">
+        <div class="step-head"><span class="step-num">2</span><h2>Giờ nhận khách</h2></div>
+        <div id="base">
+          <label>Giờ mở cửa
+            <input id="opening" type="time" value="08:00" required>
+          </label>
+          <label>Giờ đóng cửa
+            <input id="closing" type="time" value="17:00" required>
+          </label>
+        </div>
+        <h3>Phạm vi thử số quầy</h3>
+        <div id="counterRange" class="options"></div>
+
+        <details class="adv-box">
+          <summary>Tùy chỉnh nâng cao (Seed, thời lượng 4 loại giao dịch)</summary>
+          <div class="options" id="extra"></div>
+          <div id="newSeed">
+            <button type="button" id="roll">🎲 Tạo seed mới</button>
+          </div>
+          <div id="service">
+            <h3>Thời gian phục vụ theo loại giao dịch (phút)</h3>
+            <div class="options" id="ranges"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- BUOC 3 -->
+      <div class="actions">
+        <button type="submit" id="runAnalyze">Chạy &amp; Xem kết quả</button>
+        <button type="button" id="runLobby">▶ Xem mô phỏng ở Sảnh</button>
+        <button type="button" id="download">Tải CSV lần chạy trước</button>
+      </div>
+      <p id="runStatus" role="status"></p>
+    </form>
+  </section>
+
+</main>
+<script src="app.js?v=13"></script>
+</html>
