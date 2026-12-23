@@ -11,7 +11,6 @@ Mô phỏng một ngày giao dịch có nhiều quầy, khách đến ngẫu nhi
 
 ## 2. Chạy trên Windows
 
-Cài JDK và thêm vào PATH (JDK 17 trở lên; sinh viên đo bằng Java 17.0.14, bản V13 được kiểm tra bằng Java 21). Giải nén, mở thư mục DK_BANK.
 
 - **RUN.bat:** biên dịch toàn bộ Java trong src vào bin, khởi động máy chủ và mở giao diện trên trình duyệt. Nếu không tự mở, truy cập địa chỉ được in trên cửa sổ lệnh. Giữ cửa sổ này mở khi sử dụng.
 - **THUC_NGHIEM.bat:** biên dịch và đo tốc độ 4 cách cài đặt, hiển thị ms, tỷ số nhanh/chậm và lưu kết quả txt trong evidence. Không cần chạy RUN trước.
@@ -28,22 +27,8 @@ Giờ mở/đóng cửa do người dùng chọn trong cùng ngày, mặc địn
 - CSV chứa 5 cột `id,arrivalTime,priority,transactionType,serviceTime`. Giờ đến là số phút tính từ giờ mở cửa (không phải giây), priority 1/2/3 (3 là thường), transactionType 1/2/3/4 tương ứng gửi tiền/rút tiền/chuyển khoản/tư vấn. Thời gian phục vụ là phút.
 - Có sẵn `data/mau_100.csv`, `mau_150.csv`, `mau_450.csv`, `mau_100_0730_1205.csv` và mẫu nhỏ để kiểm tra tay. Cùng dữ liệu, cùng số quầy/chính sách sẽ cho cùng kết quả.
 
-## 4. Cấu trúc thư mục
 
-```
-DK_BANK/
-  RUN.bat
-  THUC_NGHIEM.bat
-  README.md
-  src/       # Mã nguồn Java
-  bin/       # File .class được biên dịch lại khi chạy
-  web/       # HTML, CSS, JavaScript; sử dụng Java qua máy chủ cục bộ
-  data/      # CSV mẫu và CSV tự sinh
-  evidence/  # Minh chứng đo và sơ đồ trạng thái
-  report/    # Báo cáo Word
-```
-
-## 5. Các lớp và hàm trọng tâm:
+## 4. Các lớp và hàm trọng tâm:
 
 | Lớp | Hàm chính và nhiệm vụ |
 | --- | --- |
