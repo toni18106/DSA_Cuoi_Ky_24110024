@@ -1,10 +1,10 @@
 # DK BANK — Đồ án Cấu trúc dữ liệu và Giải thuật
 
-- **Tên nhóm:** DK BANK (nhóm 1 thành viên)
+- **Tên nhóm:** DK BANK 
 - **Đề tài 05:** Mô phỏng hàng đợi giao dịch ngân hàng
 - **Thành viên:** Nguyễn Duy Khang — MSSV 24110024
 - **GVHD:** ThS. Lê Quang Thái
-
+- **Lớp:** 01
 ## 1. Giới thiệu
 
 Mô phỏng một ngày giao dịch có nhiều quầy, khách đến ngẫu nhiên, khách thường và khách ưu tiên. Hàng thường dùng CircularQueue (mảng vòng cố định, FIFO), hàng ưu tiên dùng Min-Heap tự cài. Chương trình thống kê thời gian chờ trung bình, chờ lâu nhất, hàng đợi theo giờ và tìm số quầy cố định nhỏ nhất sao cho chờ trung bình < 10 phút.
